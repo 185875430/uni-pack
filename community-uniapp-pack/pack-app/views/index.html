@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fated打包</title>
+  <style>
+    html,body {
+      height: 100%;
+      width: 100%;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #333;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 2px 2px 4px rgb(137 92 15 / 10%);
+      max-width: 400px;
+      margin: 40px auto;
+    }
+    label, input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+    button {
+      font-weight: 900;
+      width: 100%;
+      color: #333;
+      font-weight: 900;
+      -webkit-filter: contrast(1);
+      filter: contrast(1);
+      background-image: linear-gradient(162deg,#97F31E , #97F31E);
+      padding: 0;
+      height: 38px;
+      line-height: 38px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+    }
+    .tabs {
+      margin-bottom: 20px;
+    }
+input,select {
+  background-color: #fff;
+    border: 1px #ccc solid;
+    border-radius: 6px;
+    padding: 7px 8px;
+}
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  padding: 0;
+  color: #666;
+}
+    
+/* 标签页样式 */
+.tabs {
+  display: flex;
+  justify-content: center;
+}
+
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #fff;
+  border: 1px solid transparent;
+  margin: 0 5px;
+  border-radius: 8px;
+  margin-top: 80px;
+}
+
+.tab.active {
+  background-image: linear-gradient(162deg,#97F31E , #97F31E);
+  color: #333;
+  font-weight: 900;
+}
+
+.tab-content {
+  display: none;
+  padding: 20px;
+  border: none;
+  margin-top: 30px;
+}
+
+.tab-content.active {
+  display: block;
+}
+.meng {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  display: none;
+}
+  </style>
+</head>
+<body>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="package">打包</div>
+    <div class="tab" data-tab="updateArt">更新美术资源和配置表</div>
+  </div>
+
+  <div class="tab-content active" id="packageTab">
+    <form id="packageForm">
+      <label for="env">环境:</label>
+      <select id="env" name="env">
+        <option value="test">测试环境(test)</option>
+        <option value="prod">生产环境(prod)</option>
+      </select>
+
+      <label for="versionNum">版本号:</label>
+      <input type="text" id="versionNum" name="versionNum" required placeholder="如:1.0.0">
+
+      <label for="gitBranch">配置版本(CFG_V):</label>
+      <input type="text" id="gitBranch" name="gitBranch" required placeholder="如:3.3.0">
+
+      <label for="packageType">包类型:</label>
+      <select id="packageType" name="packageType">
+        <option value="chaotian">超甜</option>
+        <option value="bonbon">bonbon</option>
+      </select>
+  
+      <button type="submit">打包</button>
+    </form>
+  </div>
+
+  <div class="tab-content" id="updateArtTab">
+    <form id="updateArtForm">
+      <label for="artEnv">环境:</label>
+      <select id="artEnv" name="artEnv">
+        <option value="test">测试环境(test)</option>
+        <option value="prod">生产环境(prod)</option>
+      </select>
+
+      <label for="artGitNum">git版本号:</label>
+      <input type="text" id="artGitNum" name="artGitNum" required>
+
+      <label for="cfgVersion">配置表版本:</label>
+      <input type="text" id="cfgVersion" name="cfgVersion" required>
+      
+      <label for="artPackageType">包类型:</label>
+      <select id="artPackageType" name="artPackageType">
+        <option value="chaotian">超甜</option>
+        <option value="bonbon">bonbon</option>
+      </select>
+      
+      <button id="artBtn" type="submit">更新</button>
+    </form>
+    </div>
+    <div class="meng"></div>
+
+  <script>
+    document.getElementById('packageForm').addEventListener('submit', function(event) {
+        // 显示 meng
+        document.querySelector('.meng').style.display = 'block';
+        // 修改按钮文案位打包中...
+        document.querySelector('button[type="submit"]').innerText = '打包中...';
+        event.preventDefault(); // 阻止表单的默认提交行为
+
+        const env = document.getElementById('env').value;
+        const versionNum = document.getElementById('versionNum').value;
+        const gitBranch = document.getElementById('gitBranch').value;
+        const packageType = document.getElementById('packageType').value;
+
+        // 没有填则提示
+        if (!env || !versionNum || !gitBranch || !packageType) {
+          alert('请填写完整');
+          document.querySelector('.meng').style.display = 'none';
+          document.querySelector('button[type="submit"]').innerText = '打包';
+          return;
+        }
+
+        // 版本号格式验证（简单的版本号格式检查）
+        const versionPattern = /^\d+\.\d+\.\d+$/;
+        if (!versionPattern.test(versionNum)) {
+            alert('版本号格式不正确，请使用格式如：1.0.0');
+            document.querySelector('.meng').style.display = 'none';
+            document.querySelector('button[type="submit"]').innerText = '打包';
+            return;
+        }
+        if (!versionPattern.test(gitBranch)) {
+            alert('配置版本格式不正确，请使用格式如：3.3.0');
+            document.querySelector('.meng').style.display = 'none';
+            document.querySelector('button[type="submit"]').innerText = '打包';
+            return;
+        }
+
+        // 使用 fetch 发送异步请求
+        fetch('/package', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ env, versionNum, gitBranch, packageType })
+        })
+        .then(response => response.json())
+        .then(data => {
+          console.log('Success:', data);
+          alert('打包成功');
+          // 隐藏 meng
+          document.querySelector('.meng').style.display = 'none';
+          document.querySelector('button[type="submit"]').innerText = '打包';
+        })
+        .catch((error) => {
+          document.querySelector('.meng').style.display = 'none';
+          document.querySelector('button[type="submit"]').innerText = '打包';
+          console.error('Error:', error);
+          alert('打包失败，请检查参数');
+        });
+    });
+
+    function switchTab(tab) {
+      const content = document.querySelector(`#${tab.dataset.tab}Tab`);
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      content.classList.add('active');
+      tab.classList.add('active');
+    }
+
+    // 初始状态设置
+    document.querySelectorAll('.tab').forEach((tab, index) => {
+      tab.addEventListener('click', () => switchTab(tab));
+    });
+
+    document.getElementById('updateArtForm').addEventListener('submit', function(event) {
+        document.querySelector('.meng').style.display = 'block';
+        document.getElementById('artBtn').innerText = '更新中...';
+        
+        event.preventDefault();
+        const artEnv = document.getElementById('artEnv').value;
+        const artGitNum = document.getElementById('artGitNum').value;
+        const cfgVersion = document.getElementById('cfgVersion').value;
+        const artPackageType = document.getElementById('artPackageType').value;
+        
+
+        fetch('/update-art', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ env: artEnv, gitNum: artGitNum, cfgVersion, packageType: artPackageType })
+        })
+        .then(response => response.json())
+        .then(data => {
+          document.querySelector('.meng').style.display = 'none';
+          document.getElementById('artBtn').innerText = '更新美术资源';
+          console.log('Success:', data);
+          alert('美术资源更新成功');
+        })
+        .catch((error) => {
+          document.querySelector('.meng').style.display = 'none';
+          document.getElementById('artBtn').innerText = '更新美术资源';
+          console.error('Error:', error);
+        });
+    });
+
+  </script>
+</body>
+</html>
